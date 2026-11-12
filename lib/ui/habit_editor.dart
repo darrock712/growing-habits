@@ -47,6 +47,8 @@ class _HabitEditorState extends State<_HabitEditor> {
 
   void _save() {
     final existing = widget.habit;
+    // A copy, so the saved habit never shares the set this sheet edits.
+    final weekdays = Set.of(_weekdays);
     final habit = existing == null
         ? Habit(
             id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -55,7 +57,7 @@ class _HabitEditorState extends State<_HabitEditor> {
             emoji: _emoji,
             color: _color,
             part: _part,
-            weekdays: _weekdays,
+            weekdays: weekdays,
             kind: _kind,
             goal: _goal.text.trim(),
           )
@@ -64,7 +66,7 @@ class _HabitEditorState extends State<_HabitEditor> {
             emoji: _emoji,
             color: _color,
             part: _part,
-            weekdays: _weekdays,
+            weekdays: weekdays,
             kind: _kind,
             goal: _goal.text.trim(),
           );

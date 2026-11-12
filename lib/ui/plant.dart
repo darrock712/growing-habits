@@ -69,7 +69,15 @@ class _PlantPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final ground = h * 0.86;
-    final g = growth.clamp(0.0, 4.0);
+    // The growth animation overshoots its target by about a tenth of the
+    // distance travelled before settling (Curves.easeOutBack).
+    final g = growth.clamp(0.0, 4.0).toDouble();
+
+    // How far a part that belongs to the stage after [from] has come in, 0 to
+    // 1. It only starts a third of the way into the stage, so the overshoot
+    // of a plant settling on [from] never flashes the next stage's leaves or
+    // petals. It is still exactly 1 once the next stage is reached.
+    double phase(int from) => ((g - from - 0.35) / 0.65).clamp(0.0, 1.0).toDouble();
 
     // Soil mound.
     canvas.drawOval(Rect.fromCenter(center: Offset(w / 2, ground + h * 0.04), width: w * 0.62, height: h * 0.16), Paint()..color = soil);
@@ -80,8 +88,9 @@ class _PlantPainter extends CustomPainter {
       return;
     }
 
-    // Stem grows with every stage.
-    final stemHeight = h * (0.14 + 0.13 * g);
+    // Stem grows with every stage. It rises out of the soil from nothing, and
+    // is short enough that the open bloom stays inside the canvas.
+    final stemHeight = h * (0.12 * math.min(g, 1.0) + 0.125 * g);
     final top = Offset(w / 2, ground - stemHeight);
     final stem = Paint()
       ..color = leafDeep
@@ -103,18 +112,17 @@ class _PlantPainter extends CustomPainter {
       }
     }
 
-    leafPair(stemHeight * 0.45, w * 0.2 * g.clamp(0.0, 1.0));
-    if (g > 1) leafPair(stemHeight * 0.75, w * 0.16 * (g - 1).clamp(0.0, 1.0));
+    leafPair(stemHeight * 0.45, w * 0.2 * math.min(g, 1.0));
+    final secondPair = phase(1);
+    if (secondPair > 0) leafPair(stemHeight * 0.75, w * 0.16 * secondPair);
 
     // Bud at stage 3 that opens into the bloom at stage 4.
-    if (g > 2) {
-      final open = (g - 3).clamp(0.0, 1.0);
-      final bud = w * 0.07 * (g - 2).clamp(0.0, 1.0);
-      if (open < 0.05) {
-        canvas.drawCircle(top, bud, Paint()..color = color);
-      } else {
-        _paintBloom(canvas, top, bud + w * 0.15 * open, color);
-      }
+    final bud = w * 0.07 * phase(2);
+    final open = phase(3);
+    if (open > 0) {
+      _paintBloom(canvas, top, bud + w * 0.15 * open, color);
+    } else if (bud > 0) {
+      canvas.drawCircle(top, bud, Paint()..color = color);
     }
   }
 

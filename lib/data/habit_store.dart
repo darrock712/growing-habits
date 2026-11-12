@@ -22,17 +22,27 @@ class HabitStore extends ChangeNotifier {
 
   static Future<HabitStore> open() async {
     final prefs = await SharedPreferences.getInstance();
-    var habits = <Habit>[];
     final raw = prefs.getString(_key);
-    if (raw != null) {
-      try {
-        habits = (jsonDecode(raw) as List).map((e) => Habit.fromJson(e as Map<String, dynamic>)).toList();
-      } on Object {
-        // A corrupt save should not stop the app from opening.
-        habits = [];
+    return HabitStore._(prefs, raw == null ? [] : decodeHabits(raw));
+  }
+
+  /// Reads a saved list. A corrupt save should not stop the app from
+  /// opening, and one bad entry should not cost the rest of the garden.
+  @visibleForTesting
+  static List<Habit> decodeHabits(String raw) {
+    final habits = <Habit>[];
+    try {
+      for (final entry in jsonDecode(raw) as List) {
+        try {
+          habits.add(Habit.fromJson(entry as Map<String, dynamic>));
+        } on Object {
+          // Skip the entry that can't be read and keep the others.
+        }
       }
+    } on Object {
+      // Not a list of habits at all: start with whatever was read.
     }
-    return HabitStore._(prefs, habits);
+    return habits;
   }
 
   List<Habit> get habits => List.unmodifiable(_habits);
@@ -57,12 +67,17 @@ class HabitStore extends ChangeNotifier {
     return after.length > before ? after.last : null;
   }
 
-  void save(Habit habit) {
+  /// Adds a habit or replaces the one with the same id. When an edit changes
+  /// the planned days, the best streak so far is banked first, so the new
+  /// schedule can never dig up a flower or shrink the plant.
+  void save(Habit habit, {DateTime? today}) {
     final index = _habits.indexWhere((h) => h.id == habit.id);
     if (index < 0) {
       _habits.add(habit);
     } else {
-      _habits[index] = habit;
+      final old = _habits[index];
+      final sameDays = old.weekdays.length == habit.weekdays.length && old.weekdays.containsAll(habit.weekdays);
+      _habits[index] = sameDays ? habit : habit.copyWith(banked: bestStreak(old, today ?? DateTime.now()));
     }
     _changed();
   }

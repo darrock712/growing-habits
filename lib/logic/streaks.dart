@@ -43,9 +43,10 @@ int currentStreak(Habit habit, DateTime today) {
   return streak;
 }
 
-/// The longest streak the habit has ever had.
+/// The longest streak the habit has ever had, counting one banked from
+/// before a change of schedule.
 int bestStreak(Habit habit, DateTime today) {
-  var best = 0;
+  var best = habit.banked;
   var run = 0;
   for (var day = parseKey(habit.createdOn); !day.isAfter(dateOnly(today)); day = addDays(day, 1)) {
     if (!isScheduled(habit, day)) continue;

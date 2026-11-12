@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:growing_habits/data/habit_store.dart';
 import 'package:growing_habits/logic/streaks.dart';
@@ -80,6 +82,51 @@ void main() {
       final today = DateTime(2026, 11, 4);
       expect(store.toggle('h', today, today: today), 3);
       expect(store.toggle('h', today, today: today), isNull, reason: 'unchecking earns nothing');
+    });
+
+    test('un-checking a milestone day takes the flower back, re-checking returns it', () {
+      final store = HabitStore.memory([habit(doneDays: [2, 3, 4])]);
+      final today = DateTime(2026, 11, 4);
+      store.toggle('h', today, today: today);
+      expect(flowersEarned(store.habits.single, today), isEmpty);
+      expect(store.toggle('h', today, today: today), 3);
+    });
+
+    test('filling in a missed past day can earn the flower', () {
+      final store = HabitStore.memory([habit(doneDays: [2, 4])]);
+      final today = DateTime(2026, 11, 4);
+      expect(store.toggle('h', DateTime(2026, 11, 3), today: today), 3);
+    });
+
+    test('changing the planned days never digs up a flower', () {
+      final today = DateTime(2026, 11, 4);
+      final store = HabitStore.memory([habit(doneDays: [2, 3, 4])]);
+      // Monday and Wednesday only: read on its own, that is a streak of 2.
+      store.save(store.habits.single.copyWith(weekdays: {1, 3}), today: today);
+      final saved = store.habits.single;
+      expect(currentStreak(saved, today), 2);
+      expect(bestStreak(saved, today), 3);
+      expect(flowersEarned(saved, today), [3]);
+      expect(growthStage(saved, today), 2);
+      expect(Habit.fromJson(saved.toJson()).banked, 3);
+    });
+
+    test('an edit that keeps the planned days banks nothing', () {
+      final store = HabitStore.memory([habit(doneDays: [2, 3, 4])]);
+      store.save(store.habits.single.copyWith(name: 'Read more'), today: DateTime(2026, 11, 4));
+      expect(store.habits.single.banked, 0);
+      expect(store.habits.single.name, 'Read more');
+    });
+
+    test('a saved habit with no days falls back to every day', () {
+      final json = habit().toJson()..['weekdays'] = <int>[];
+      expect(Habit.fromJson(json).weekdays, {1, 2, 3, 4, 5, 6, 7});
+    });
+
+    test('one unreadable entry does not cost the other habits', () {
+      final raw = '[{"id": 1}, ${jsonEncode(habit().toJson())}, "nonsense"]';
+      expect(HabitStore.decodeHabits(raw).single.name, 'Read');
+      expect(HabitStore.decodeHabits('not json'), isEmpty);
     });
 
     test('habits survive a trip through JSON', () {

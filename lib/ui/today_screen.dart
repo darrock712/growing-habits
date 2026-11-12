@@ -30,16 +30,27 @@ class TodayScreen extends StatefulWidget {
 }
 
 class _TodayScreenState extends State<TodayScreen> {
-  DateTime _selected = dateOnly(DateTime.now());
+  /// A past day picked on the week strip, or null to follow today.
+  DateTime? _picked;
+
+  /// The day being shown. A picked day only holds while it is still part of
+  /// this week, so an app left open overnight comes back to today.
+  DateTime get _selected {
+    final today = dateOnly(DateTime.now());
+    final picked = _picked;
+    if (picked == null || picked.isAfter(today) || picked.isBefore(addDays(today, 1 - today.weekday))) return today;
+    return picked;
+  }
 
   HabitStore get _store => widget.store;
 
   void _toggle(Habit habit) {
     final today = dateOnly(DateTime.now());
-    final milestone = _store.toggle(habit.id, _selected);
+    final selected = _selected;
+    final milestone = _store.toggle(habit.id, selected);
     if (milestone != null) {
       _celebrate(habit, milestone);
-    } else if (_selected == today && dayProgress(_store.habits, today) == 1) {
+    } else if (selected == today && dayProgress(_store.habits, today) == 1) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(const SnackBar(content: Text('Everything watered today. Lovely work 🌿'), behavior: SnackBarBehavior.floating));
@@ -50,6 +61,7 @@ class _TodayScreenState extends State<TodayScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         backgroundColor: cream,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
         content: Column(
@@ -94,35 +106,47 @@ class _TodayScreenState extends State<TodayScreen> {
   @override
   Widget build(BuildContext context) {
     final today = dateOnly(DateTime.now());
+    final selected = _selected;
     final habits = _store.habits;
-    final planned = habits.where((h) => isScheduled(h, _selected)).toList();
-    final doneCount = planned.where((h) => isDone(h, _selected)).length;
+    final planned = habits.where((h) => isScheduled(h, selected)).toList();
+    final doneCount = planned.where((h) => isDone(h, selected)).length;
     final hour = DateTime.now().hour;
     final greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    final isToday = _selected == today;
+    final isToday = selected == today;
+    // A day from before any habit was planted is not a rest day.
+    final notYet = habits.every((h) => selected.isBefore(parseKey(h.createdOn)));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
       children: [
         Text(
-          isToday ? greeting : _weekdayNames[_selected.weekday - 1],
+          isToday ? greeting : _weekdayNames[selected.weekday - 1],
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: -0.5),
         ),
         Text(
-          '${_weekdayNames[_selected.weekday - 1]}, ${_monthNames[_selected.month - 1]} ${_selected.day}',
+          '${_weekdayNames[selected.weekday - 1]}, ${_monthNames[selected.month - 1]} ${selected.day}',
           style: const TextStyle(color: softInk, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 18),
-        _WeekStrip(habits: habits, today: today, selected: _selected, onSelect: (day) => setState(() => _selected = day)),
+        _WeekStrip(
+          habits: habits,
+          today: today,
+          selected: selected,
+          onSelect: (day) => setState(() => _picked = day == today ? null : day),
+        ),
         const SizedBox(height: 18),
         if (habits.isEmpty)
           _EmptyState(onAdd: _addStarter)
         else ...[
-          _ProgressCard(done: doneCount, total: planned.length, isToday: isToday),
+          _ProgressCard(done: doneCount, total: planned.length, isToday: isToday, notYet: notYet),
           if (planned.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 40),
-              child: Text('Nothing planned for this day.\nRest counts too. 🌙', textAlign: TextAlign.center, style: TextStyle(color: softInk, height: 1.4)),
+            Padding(
+              padding: const EdgeInsets.only(top: 40),
+              child: Text(
+                notYet ? 'Your habits were planted after this day,\nso there is nothing to fill in. 🌱' : 'Nothing planned for this day.\nRest counts too. 🌙',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: softInk, height: 1.4),
+              ),
             ),
           for (final part in DayPart.values)
             if (planned.any((h) => h.part == part)) ...[
@@ -132,9 +156,11 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
               for (final habit in planned.where((h) => h.part == part))
                 _HabitCard(
-                  key: ValueKey(habit.id),
+                  // Keyed by day as well, so switching days swaps the card
+                  // instead of playing the check-off burst on it.
+                  key: ValueKey('${habit.id} ${dateKey(selected)}'),
                   habit: habit,
-                  day: _selected,
+                  day: selected,
                   today: today,
                   onToggle: () => _toggle(habit),
                   onEdit: () => showHabitEditor(context, _store, habit: habit),
@@ -214,22 +240,25 @@ class _WeekStrip extends StatelessWidget {
 }
 
 class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.done, required this.total, required this.isToday});
+  const _ProgressCard({required this.done, required this.total, required this.isToday, required this.notYet});
 
   final int done;
   final int total;
   final bool isToday;
 
+  /// The day shown is from before any habit was planted.
+  final bool notYet;
+
   @override
   Widget build(BuildContext context) {
     final all = total > 0 && done == total;
     final title = total == 0
-        ? 'A rest day'
+        ? (notYet ? 'Not planted yet' : 'A rest day')
         : all
             ? 'All watered!'
             : '$done of $total watered';
     final subtitle = total == 0
-        ? 'Nothing is planned.'
+        ? (notYet ? 'Your garden starts later this week.' : 'Nothing is planned.')
         : all
             ? 'Your garden is happy.'
             : isToday
