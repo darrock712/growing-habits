@@ -19,8 +19,8 @@ class GardenScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = dateOnly(DateTime.now());
     final habits = store.habits;
-    final flowerCount = habits.fold(0, (sum, h) => sum + flowersEarned(h, today).length);
-    final longest = habits.fold(0, (best, h) {
+    final flowerCount = habits.fold<int>(0, (sum, h) => sum + flowersEarned(h, today).length);
+    final longest = habits.fold<int>(0, (best, h) {
       final streak = bestStreak(h, today);
       return streak > best ? streak : best;
     });
@@ -74,7 +74,7 @@ class _Plot extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(20)),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: const BorderRadius.all(Radius.circular(20))),
             child: Plant(stage: stage, color: color, size: 92),
           ),
           const SizedBox(width: 16),
@@ -91,7 +91,7 @@ class _Plot extends StatelessWidget {
                 const SizedBox(height: 10),
                 if (next != null) ...[
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: const BorderRadius.all(Radius.circular(99)),
                     child: LinearProgressIndicator(
                       value: (streak - previous) / (next - previous),
                       minHeight: 10,

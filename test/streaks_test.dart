@@ -93,7 +93,7 @@ void main() {
 
     test('dayProgress is the share of planned habits done', () {
       final a = habit(doneDays: [2]);
-      final b = Habit(id: 'b', name: 'Walk', emoji: '🏃', createdOn: '2026-11-02');
+      const b = Habit(id: 'b', name: 'Walk', emoji: '🏃', createdOn: '2026-11-02');
       expect(dayProgress([a, b], DateTime(2026, 11, 2)), 0.5);
     });
   });

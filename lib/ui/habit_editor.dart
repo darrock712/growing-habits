@@ -98,7 +98,7 @@ class _HabitEditorState extends State<_HabitEditor> {
   @override
   Widget build(BuildContext context) {
     const dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    final accent = habitColors[_color];
+    final accent = habitColors[_color % habitColors.length];
 
     return Padding(
       padding: EdgeInsets.fromLTRB(22, 18, 22, 22 + MediaQuery.viewInsetsOf(context).bottom),
@@ -119,15 +119,15 @@ class _HabitEditorState extends State<_HabitEditor> {
                 filled: true,
                 fillColor: Colors.white,
                 prefixIcon: Padding(padding: const EdgeInsets.all(10), child: Text(_emoji, style: const TextStyle(fontSize: 24))),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+                border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(18)), borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 14),
             SegmentedButton<HabitKind>(
               showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: HabitKind.build, label: Text('🌱  Build a habit')),
-                ButtonSegment(value: HabitKind.quit, label: Text('🍂  Quit a habit')),
+                ButtonSegment(value: HabitKind.build, label: Text('🌱 Build a habit', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ButtonSegment(value: HabitKind.quit, label: Text('🍂 Quit a habit', maxLines: 1, overflow: TextOverflow.ellipsis)),
               ],
               selected: {_kind},
               onSelectionChanged: (selection) => setState(() => _kind = selection.first),
@@ -147,7 +147,7 @@ class _HabitEditorState extends State<_HabitEditor> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: emoji == _emoji ? accent.withValues(alpha: 0.3) : Colors.white,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: const BorderRadius.all(Radius.circular(14)),
                         border: Border.all(color: emoji == _emoji ? accent : Colors.transparent, width: 2),
                       ),
                       child: Text(emoji, style: const TextStyle(fontSize: 22)),
@@ -156,7 +156,9 @@ class _HabitEditorState extends State<_HabitEditor> {
               ],
             ),
             _label('FLOWER COLOUR'),
-            Row(
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
               children: [
                 for (var i = 0; i < habitColors.length; i++)
                   GestureDetector(
@@ -164,11 +166,10 @@ class _HabitEditorState extends State<_HabitEditor> {
                     child: Container(
                       width: 38,
                       height: 38,
-                      margin: const EdgeInsets.only(right: 10),
                       decoration: BoxDecoration(
                         color: habitColors[i],
                         shape: BoxShape.circle,
-                        border: Border.all(color: i == _color ? ink : Colors.transparent, width: 3),
+                        border: Border.all(color: i == _color % habitColors.length ? ink : Colors.transparent, width: 3),
                       ),
                     ),
                   ),
@@ -188,21 +189,28 @@ class _HabitEditorState extends State<_HabitEditor> {
               ],
             ),
             const SizedBox(height: 10),
+            // Each day takes a seventh of the row, so seven circles fit even
+            // on a 320 px wide phone.
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (var day = 1; day <= 7; day++)
-                  GestureDetector(
-                    onTap: () => setState(() => _weekdays.contains(day) ? _weekdays.remove(day) : _weekdays.add(day)),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: _weekdays.contains(day) ? leaf : Colors.white, shape: BoxShape.circle),
-                      child: Text(
-                        dayLetters[day - 1],
-                        style: TextStyle(fontWeight: FontWeight.w800, color: _weekdays.contains(day) ? Colors.white : softInk),
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() {
+                        if (!_weekdays.remove(day)) _weekdays.add(day);
+                      }),
+                      child: Center(
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          constraints: const BoxConstraints(maxWidth: 40, maxHeight: 40),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: _weekdays.contains(day) ? leaf : Colors.white, shape: BoxShape.circle),
+                          child: Text(
+                            dayLetters[day - 1],
+                            style: TextStyle(fontWeight: FontWeight.w800, color: _weekdays.contains(day) ? Colors.white : softInk),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -216,7 +224,7 @@ class _HabitEditorState extends State<_HabitEditor> {
                 hintText: 'Run a 5k by March',
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+                border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(18)), borderSide: BorderSide.none),
               ),
             ),
             const SizedBox(height: 22),

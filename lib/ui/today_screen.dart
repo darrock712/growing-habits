@@ -51,7 +51,7 @@ class _TodayScreenState extends State<TodayScreen> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: cream,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(28))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -159,16 +159,18 @@ class _WeekStrip extends StatelessWidget {
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     final monday = addDays(today, 1 - today.weekday);
 
+    // Each day takes a seventh of the row, so the strip fits any phone width
+    // and the whole column is the tap target.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         for (var i = 0; i < 7; i++)
-          Builder(builder: (context) {
+          Expanded(child: Builder(builder: (context) {
             final day = addDays(monday, i);
             final future = day.isAfter(today);
             final picked = day == selected;
             final progress = dayProgress(habits, day);
             return GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: future ? null : () => onSelect(day),
               child: Opacity(
                 opacity: future ? 0.4 : 1,
@@ -205,7 +207,7 @@ class _WeekStrip extends StatelessWidget {
                 ),
               ),
             );
-          }),
+          })),
       ],
     );
   }
@@ -236,9 +238,9 @@ class _ProgressCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(colors: [Color(0xFF6DBB8A), leafDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(26)),
+        gradient: LinearGradient(colors: [Color(0xFF6DBB8A), leafDeep], begin: Alignment.topLeft, end: Alignment.bottomRight),
       ),
       child: Row(
         children: [
@@ -251,7 +253,7 @@ class _ProgressCard extends StatelessWidget {
                 Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w600)),
                 const SizedBox(height: 14),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
+                  borderRadius: const BorderRadius.all(Radius.circular(99)),
                   child: TweenAnimationBuilder<double>(
                     tween: Tween(end: total == 0 ? 0 : done / total),
                     duration: const Duration(milliseconds: 450),
@@ -310,7 +312,7 @@ class _HabitCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: color.withValues(alpha: 0.25), borderRadius: const BorderRadius.all(Radius.circular(16))),
                 child: Text(habit.emoji, style: const TextStyle(fontSize: 24)),
               ),
               const SizedBox(width: 14),

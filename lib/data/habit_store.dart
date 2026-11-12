@@ -18,7 +18,7 @@ class HabitStore extends ChangeNotifier {
   static const _key = 'habits_v1';
 
   final SharedPreferences? _prefs;
-  List<Habit> _habits;
+  final List<Habit> _habits;
 
   static Future<HabitStore> open() async {
     final prefs = await SharedPreferences.getInstance();

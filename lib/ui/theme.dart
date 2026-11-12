@@ -59,7 +59,7 @@ ThemeData buildTheme() {
 BoxDecoration cardDecoration({Color? tint}) {
   return BoxDecoration(
     color: tint ?? Colors.white,
-    borderRadius: BorderRadius.circular(24),
+    borderRadius: const BorderRadius.all(Radius.circular(24)),
     boxShadow: [BoxShadow(color: ink.withValues(alpha: 0.06), blurRadius: 16, offset: const Offset(0, 6))],
   );
 }
