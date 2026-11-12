@@ -8,7 +8,7 @@ Built with Flutter and Dart. Runs on Android, iOS and the web from one codebase.
 
 ## What it does
 
-- **Today.** Your habits for the day, grouped into morning, afternoon, evening and any time. One big tap checks a habit off, with a pop and a burst of petals.
+- **Today.** Your habits for the day, grouped into morning, afternoon, evening and any time. One big tap checks a habit off, with a pop and a burst of petals. The card at the top tells you when a flower is one check-in away.
 - **A week at a glance.** Seven rings across the top fill up as each day gets done. Tap a past day to fill in something you forgot.
 - **Schedules.** Pick the days of the week a habit is for. Rest days never break a streak.
 - **Build or quit.** Track a habit you want to start ("Read 10 pages") or one you want to stop ("No phone in bed").

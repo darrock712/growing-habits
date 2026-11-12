@@ -138,7 +138,12 @@ class _TodayScreenState extends State<TodayScreen> {
         if (habits.isEmpty)
           _EmptyState(onAdd: _addStarter)
         else ...[
-          _ProgressCard(done: doneCount, total: planned.length, isToday: isToday, notYet: notYet),
+          _ProgressCard(
+            done: doneCount,
+            total: planned.length,
+            notYet: notYet,
+            hint: isToday ? encouragement(habits, today) : 'You can still fill this day in.',
+          ),
           if (planned.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 40),
@@ -240,11 +245,13 @@ class _WeekStrip extends StatelessWidget {
 }
 
 class _ProgressCard extends StatelessWidget {
-  const _ProgressCard({required this.done, required this.total, required this.isToday, required this.notYet});
+  const _ProgressCard({required this.done, required this.total, required this.notYet, required this.hint});
 
   final int done;
   final int total;
-  final bool isToday;
+
+  /// The line shown while there is still something to check off.
+  final String hint;
 
   /// The day shown is from before any habit was planted.
   final bool notYet;
@@ -261,9 +268,7 @@ class _ProgressCard extends StatelessWidget {
         ? (notYet ? 'Your garden starts later this week.' : 'Nothing is planned.')
         : all
             ? 'Your garden is happy.'
-            : isToday
-                ? 'Small steps. One tap at a time.'
-                : 'You can still fill this day in.';
+            : hint;
 
     return Container(
       padding: const EdgeInsets.all(18),

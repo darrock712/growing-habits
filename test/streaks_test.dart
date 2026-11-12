@@ -68,6 +68,30 @@ void main() {
     });
   });
 
+  group('encouragement', () {
+    test('points at a flower that is one check-in away', () {
+      expect(encouragement([habit(doneDays: [2, 3])], DateTime(2026, 11, 4)), contains('a flower blooms'));
+    });
+
+    test('cheers on a streak that is under way', () {
+      expect(encouragement([habit(doneDays: [2, 3, 4, 5])], DateTime(2026, 11, 6)), startsWith('4 days in a row'));
+    });
+
+    test('does not promise a flower that was already earned', () {
+      // Best streak 3, then a miss on the 5th, now back up to 2.
+      expect(encouragement([habit(doneDays: [2, 3, 4, 6, 7])], DateTime(2026, 11, 8)), startsWith('2 days in a row'));
+    });
+
+    test('is kind after a missed day', () {
+      expect(encouragement([habit(doneDays: [2])], DateTime(2026, 11, 4)), contains('fresh start'));
+    });
+
+    test('has a default for a brand new habit, or when nothing is open', () {
+      expect(encouragement([habit()], DateTime(2026, 11, 2)), contains('Small steps'));
+      expect(encouragement([habit(doneDays: [2])], DateTime(2026, 11, 2)), contains('Small steps'));
+    });
+  });
+
   group('HabitStore', () {
     test('toggle checks a day on and off', () {
       final store = HabitStore.memory([habit()]);

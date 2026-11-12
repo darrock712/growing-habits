@@ -75,6 +75,34 @@ int? nextMilestone(int streak) {
   return null;
 }
 
+/// A short line for the Today card, picked from where the streaks stand:
+/// a flower one check-in away, a streak worth keeping, or a kind word after
+/// a miss. Only looks at habits still open today.
+String encouragement(List<Habit> habits, DateTime today) {
+  final open = habits.where((h) => isScheduled(h, today) && !isDone(h, today)).toList();
+
+  Habit? leader;
+  var longest = 0;
+  for (final habit in open) {
+    final streak = currentStreak(habit, today);
+    // Only a streak at its all-time best is about to plant a new flower.
+    if (nextMilestone(streak) == streak + 1 && bestStreak(habit, today) == streak) {
+      return 'One more for “${habit.name}” and a flower blooms.';
+    }
+    if (streak > longest) {
+      longest = streak;
+      leader = habit;
+    }
+  }
+  if (leader != null && longest >= 2) {
+    return '$longest days in a row on “${leader.name}”. Keep it going.';
+  }
+  if (open.any((h) => h.done.isNotEmpty && currentStreak(h, today) == 0)) {
+    return 'A fresh start today. Everything you grew is still here.';
+  }
+  return 'Small steps. One tap at a time.';
+}
+
 /// How grown the habit's own plant is, 0 (seed) to 4 (in bloom).
 int growthStage(Habit habit, DateTime today) {
   if (habit.done.isEmpty) return 0;
