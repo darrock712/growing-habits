@@ -24,7 +24,10 @@ void main() {
   testWidgets('the garden lists a plot for each habit', (tester) async {
     final store = HabitStore.memory();
     await tester.pumpWidget(GrowingHabitsApp(store: store));
-    await tester.tap(find.textContaining('Read 10 pages'));
+    final starter = find.textContaining('Read 10 pages');
+    await tester.ensureVisible(starter);
+    await tester.pumpAndSettle();
+    await tester.tap(starter);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Garden'));
