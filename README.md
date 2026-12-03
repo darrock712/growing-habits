@@ -4,7 +4,11 @@ A gentle habit tracker for New Year's resolutions that actually stick. Every hab
 
 Built with Flutter and Dart. Runs on Android, iOS and the web from one codebase.
 
-> **Status:** early build. The source is complete, but it has not been built or run on a device yet. See "Running it" below.
+[![ci](https://github.com/darrock712/growing-habits/actions/workflows/ci.yml/badge.svg)](https://github.com/darrock712/growing-habits/actions/workflows/ci.yml)
+
+**Try it in your browser: https://darrock712.github.io/growing-habits/** (no sign-up; data stays in your browser)
+
+<img src="docs/today.jpg" alt="Today screen after checking off a habit" width="300">
 
 ## What it does
 
@@ -26,11 +30,12 @@ The app is kept small on purpose: two screens, no account, no ads, no notificati
 You need the [Flutter SDK](https://docs.flutter.dev/get-started/install).
 
 ```bash
-flutter create .   # one time: generates the android, ios and web folders
 flutter pub get
-flutter run        # or: flutter run -d chrome
-flutter test
+flutter run -d chrome   # or an Android device/emulator
+flutter test            # 27 unit and widget tests
 ```
+
+Every push to `main` runs `flutter analyze`, the tests and a web build in GitHub Actions, then deploys the web build to GitHub Pages.
 
 ## How the code is laid out
 
