@@ -8,6 +8,8 @@ Built with Flutter and Dart. Runs on Android, iOS and the web from one codebase.
 
 **Try it in your browser: https://darrock712.github.io/growing-habits/** (no sign-up; data stays in your browser)
 
+**Android:** download the APK from [the latest release](https://github.com/darrock712/growing-habits/releases/latest) (built by CI from the tagged commit; allow installs from unknown sources).
+
 <img src="docs/today.jpg" alt="Today screen after checking off a habit" width="300">
 
 ## What it does
