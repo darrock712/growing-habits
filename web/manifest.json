@@ -1,11 +1,11 @@
 {
-    "name": "growing_habits",
-    "short_name": "growing_habits",
+    "name": "Growing Habits",
+    "short_name": "Habits",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFF8EE",
+    "theme_color": "#5BAA7A",
+    "description": "A gentle habit tracker where every streak grows a flower.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
